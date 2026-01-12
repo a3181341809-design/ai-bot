@@ -26,16 +26,40 @@ def get_data():
     soup = BeautifulSoup(r.text, "html.parser")
     return soup.get_text()
 
+history = []
+
 def analyze(text):
-    last = text[-100:]
-    if "荒" in last:
-        return ["荒"]
-    elif "富" in last:
-        return ["富"]
-    elif "青" in last:
-        return ["青"]
-    else:
-        return ["左", "右", "中"]
+    global history
+
+    result = None
+
+    if "左" in text:
+        result = "左"
+    elif "右" in text:
+        result = "右"
+    elif "单" in text:
+        result = "单"
+    elif "双" in text:
+        result = "双"
+
+    if result:
+        history.append(result)
+
+    history = history[-20:]  # 只保留最近20期
+
+    if len(history) >= 3:
+        last3 = history[-3:]
+
+        if last3 == ["左","左","左"]:
+            return "连左3次，右概率上升"
+        if last3 == ["右","右","右"]:
+            return "连右3次，左概率上升"
+        if last3 == ["单","单","单"]:
+            return "连单3次，双概率上升"
+        if last3 == ["双","双","双"]:
+            return "连双3次，单概率上升"
+
+    return f"当前走势：{history[-1] if history else '未知'}"
 
 def run():
     login()
